@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: wb_agent_postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${LOCAL_POSTGRES_USER:-wb_user}
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:-wb_password}
+      POSTGRES_DB: ${LOCAL_POSTGRES_DB:-wb_agent}
+    ports:
+      - "${LOCAL_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: wb_agent_redis
+    ports:
+      - "${LOCAL_REDIS_PORT:-6379}:6379"
+    restart: unless-stopped
+
+  temporal:
+    image: temporalio/auto-setup:1.29.4
+    container_name: wb_agent_temporal
+    env_file:
+      - .env
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: ${LOCAL_POSTGRES_USER:-wb_user}
+      POSTGRES_PWD: ${LOCAL_POSTGRES_PASSWORD:-wb_password}
+      POSTGRES_SEEDS: postgres
+    depends_on:
+      - postgres
+    ports:
+      - "${LOCAL_TEMPORAL_PORT:-7233}:7233"
+    restart: unless-stopped
+
+  temporal-ui:
+    image: temporalio/ui:2.48.1
+    container_name: wb_agent_temporal_ui
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: ${TEMPORAL_UI_CORS_ORIGINS:-http://localhost:3000}
+    depends_on:
+      - temporal
+    ports:
+      - "${LOCAL_TEMPORAL_UI_PORT:-8088}:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

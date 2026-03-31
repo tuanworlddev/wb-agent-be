@@ -1,11 +1,14 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   application:
     name: wb-agent-be
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/wb_agent
-    username: wb_user
-    password: wb_password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB_NAME:wb_agent}?currentSchema=${POSTGRES_SCHEMA:public}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:wb_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:wb_password}}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -14,10 +17,13 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        default_schema: ${POSTGRES_SCHEMA:public}
 
   flyway:
     enabled: true
     baseline-on-migrate: true
+    create-schemas: true
+    schemas: ${POSTGRES_SCHEMA:public}
 
 wb:
   api:
