@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: wb-agent-be
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wb_agent
+    username: wb_user
+    password: wb_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+wb:
+  api:
+    base-url: "https://content-api.wildberries.ru"
+    marketplace-base-url: "https://marketplace-api.wildberries.ru"
+    analytics-base-url: "https://seller-analytics-api.wildberries.ru"
+    timeout: 30s
+  credentials:
+    encryption-key: ${WB_CREDENTIALS_ENCRYPTION_KEY}
+
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyWhichShouldBeReplacedInProduction1234567890XYZ}
+  expirationNs: 86400000
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  base-url: https://generativelanguage.googleapis.com
+  model: gemini-2.5-flash
+
+workflows:
+  temporal:
+    enabled: true
+    target: ${TEMPORAL_TARGET:localhost:7233}
+    namespace: ${TEMPORAL_NAMESPACE:default}
+    bootstrap-task-queue: ${TEMPORAL_BOOTSTRAP_TASK_QUEUE:wb-shop-bootstrap}
+    worker-auto-start: true
+    workflow-run-timeout: 30m
+    activity-start-to-close-timeout: 10m
+    activity-max-attempts: 5
+    activity-initial-retry-interval: 5s
+    activity-maximum-retry-interval: 2m
+
+competitor:
+  catalog-base-url: https://catalog.wb.ru
+  search-base-url: https://search.wb.ru
+  timeout: 20s
+  stale-after: 6h
+  request-delay: 800ms
+  max-targets-per-refresh: 3
+
+monitoring:
+  lock-prefix: wb
+  cooldown: 30m
+  duplicate-action-window: 15m
+  competitor-change-window: 6h
+  scheduler:
+    initial-delay: 3m
+    fixed-delay: 5m
+    failure-backoff: 5m
+
+research:
+  ingestion:
+    internal-document-root: ${RESEARCH_INTERNAL_DOC_ROOT:..}
+    timeout: 20s
+    chunk-size: 1200
+    chunk-overlap: 200
+    max-chunks-per-document: 64
+    user-agent: wb-agent-research-ingestion/1.0
+
+sync:
+  lock-prefix: wb
+  scheduler:
+    initial-delay: 2m
+    stuck-window: 2h
+  cards:
+    schedule-delay: 30m
+    stale-after: 30m
+    failure-backoff: 15m
+    default-limit: 100
+    default-one-page: false
+  stocks:
+    schedule-delay: 10m
+    stale-after: 10m
+    failure-backoff: 10m
+  analytics:
+    schedule-delay: 75m
+    stale-after: 90m
+    failure-backoff: 20m
+    default-limit: 100
+    default-period-days: 30
+    default-one-page: false

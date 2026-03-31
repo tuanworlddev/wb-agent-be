@@ -1,0 +1,2 @@
+ALTER TABLE wb_action_plan
+    ADD COLUMN execution_mode VARCHAR(32) NOT NULL DEFAULT 'APPROVAL_REQUIRED';
